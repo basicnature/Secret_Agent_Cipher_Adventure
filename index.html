@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Agent Cipher Adventure</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;font-family:"Comic Sans MS","Trebuchet MS",Arial,sans-serif;color:#26314f;
+ background:
+ radial-gradient(circle at 8% 10%,#fde047 0 7%,transparent 22%),
+ radial-gradient(circle at 92% 12%,#fb7185 0 8%,transparent 22%),
+ radial-gradient(circle at 12% 90%,#86efac 0 9%,transparent 24%),
+ radial-gradient(circle at 88% 88%,#93c5fd 0 10%,transparent 24%),
+ linear-gradient(135deg,#7dd3fc,#ddd6fe 48%,#fbcfe8);
+ overflow-x:hidden
+}
+.page{max-width:1180px;margin:auto;padding:18px;text-align:center}
+h1{margin:8px 0 4px;font-size:clamp(2.2rem,6vw,4.5rem);color:#7c3aed;text-shadow:3px 3px #fff,6px 6px rgba(236,72,153,.35)}
+.subtitle{display:inline-block;max-width:950px;margin:6px auto 18px;padding:12px 18px;border:5px solid #fff;border-radius:24px;background:rgba(255,255,255,.92);font-weight:900;font-size:1.1rem;box-shadow:0 8px rgba(68,61,140,.15)}
+.card{background:rgba(255,255,255,.94);border:5px solid #fff;border-radius:32px;padding:18px;box-shadow:0 14px rgba(68,61,140,.16)}
+.missions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:16px}
+button{font:inherit;font-weight:900;border:0;cursor:pointer}
+.mission-btn{padding:11px 15px;border-radius:18px;background:linear-gradient(135deg,#fff,#e0f2fe);color:#3730a3;box-shadow:0 6px rgba(79,70,229,.25)}
+.mission-btn.active{background:linear-gradient(135deg,#fef08a,#f9a8d4);color:#831843;transform:translateY(-2px)}
+.badges{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.badge{background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border-radius:999px;padding:9px 15px;box-shadow:0 5px rgba(44,45,110,.22)}
+.brief{background:#fff7cc;border:4px dashed #f59e0b;border-radius:20px;padding:13px;margin-bottom:16px;font-size:1.12rem;font-weight:900;line-height:1.4}
+.layout{display:grid;grid-template-columns:1fr 350px;gap:18px;align-items:start}
+.panel{border-radius:26px;padding:16px;border:4px solid #c4b5fd;background:linear-gradient(135deg,#eef2ff,#fce7f3)}
+.panel h2{margin:0 0 12px;color:#ec4899;font-size:1.55rem}
+.decode-box{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:125px;align-items:center}
+.symbol{width:64px;height:76px;border-radius:18px;background:#fff;border:4px solid #93c5fd;box-shadow:0 5px rgba(79,70,229,.15);display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:2rem}
+.symbol small{font-size:.68rem;color:#6366f1;font-weight:900}
+.space{width:25px}
+.key{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:460px;overflow:auto}
+.key-item{background:#fff;border:3px solid #dbeafe;border-radius:16px;padding:8px;display:flex;align-items:center;gap:8px;font-weight:900}
+.key-icon{font-size:1.65rem;width:36px}
+.key-letter{color:#7c3aed;font-size:1.2rem}
+.hidden{filter:blur(5px);user-select:none}
+.answer{margin-top:15px;background:#dcfce7;border:4px solid #22c55e;border-radius:20px;padding:13px;font-size:1.45rem;font-weight:1000;color:#166534}
+.answer.hidden{background:#f8fafc;border-color:#cbd5e1;color:#64748b}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:15px}
+.action{padding:12px 17px;border-radius:18px}
+.yellow{background:linear-gradient(135deg,#facc15,#fb923c);color:#713f12;box-shadow:0 6px #ea580c}
+.blue{background:linear-gradient(135deg,#38bdf8,#818cf8);color:#fff;box-shadow:0 6px #4f46e5}
+.green{background:linear-gradient(135deg,#22c55e,#bef264);color:#064e3b;box-shadow:0 6px #16a34a}
+.pink{background:linear-gradient(135deg,#fb7185,#f9a8d4);color:#831843;box-shadow:0 6px #db2777}
+.action:active{transform:translateY(4px);box-shadow:0 2px #555}
+.success{animation:pop .35s ease-out}
+@keyframes pop{50%{transform:scale(1.04)}}
+.star-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+.star{position:absolute;font-size:2rem;animation:burst 980ms ease-out forwards}
+@keyframes burst{0%{transform:scale(.2);opacity:0}20%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.5) rotate(280deg);opacity:0}}
+.instructions{text-align:left;background:#fff7cc;border:3px dashed #f59e0b;border-radius:18px;padding:12px;margin-top:12px;font-weight:800;line-height:1.5}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.key{max-height:none}}
+@media(max-width:560px){.page{padding:10px}.card{padding:12px}.symbol{width:52px;height:68px}.key{grid-template-columns:1fr}.action,.mission-btn{width:100%}}
+</style>
+</head>
+<body>
+<div class="star-layer" id="stars"></div>
+<main class="page">
+<h1>🕵️‍♀️ Secret Agent Cipher Adventure</h1>
+<div class="subtitle">Crack the secret code, Agent! Match each picture to its letter and uncover a funny animal fact or joke.</div>
+<section class="card">
+<div class="missions" id="missions"></div>
+<div class="badges"><span class="badge" id="missionBadge"></span><span class="badge">🔐 Secret Decoder</span></div>
+<div class="brief" id="brief"></div>
+<div class="layout">
+<div class="panel">
+<h2>🔎 Secret Code</h2>
+<div class="decode-box" id="code"></div>
+<div class="answer hidden" id="answer">???</div>
+<div class="controls">
+<button class="action yellow" id="hint">💡 Hint</button>
+<button class="action green" id="reveal">🗝️ Reveal Answer</button>
+<button class="action blue" id="next">➡️ Next Mission</button>
+<button class="action pink" id="reset">🧽 Reset</button>
+</div>
+</div>
+<aside class="panel">
+<h2>🗝️ Cipher Key</h2>
+<div class="key" id="key"></div>
+<div class="instructions"><b>How to play:</b><br>
+1. Look at the secret picture symbols.<br>
+2. Find each symbol in the Cipher Key.<br>
+3. Write down its letter.<br>
+4. Read the hidden message aloud!<br>
+⭐ Agent tip: A gap means a new word.
+</div>
+</aside>
+</div>
+</section>
+</main>
+<script>
+const missions=[
+{name:"Jungle",brief:"Agent, decode this to discover a cool jungle animal fact!",message:"LIONS POUNCE",pairs:{L:"🦁",I:"🌙",O:"🐯",N:"⭐",S:"🚀",P:"🍃",U:"☀️",C:"💎",E:"🌈"}},
+{name:"Safari",brief:"Agent, crack this code to learn something amazing about elephants!",message:"ELEPHANTS SWIM",pairs:{E:"🐘",L:"🌟",P:"🦒",H:"🦁",A:"🐾",N:"🐯",T:"🦓",S:"🌙",W:"🚀",I:"☀️",M:"💎"}},
+{name:"Ocean",brief:"Agent, decode this to discover an ocean secret!",message:"DOLPHINS JUMP",pairs:{D:"🐬",O:"🐚",L:"🌊",P:"⭐",H:"🐠",I:"🦀",N:"🐙",S:"🐳",J:"🪸",U:"🐢",M:"⚓"}},
+{name:"Arctic",brief:"Agent, decode this to uncover a chilly animal fact!",message:"PENGUINS WADDLE",pairs:{P:"🐧",E:"❄️",N:"🦭",G:"🐻",U:"🌨️",I:"⭐",S:"🐟",W:"🧊",A:"🐋",D:"🦊",L:"🌙"}},
+{name:"Rainforest",brief:"Agent, crack this code to reveal a funny animal fact!",message:"MONKEYS SWING",pairs:{M:"🐒",O:"🌴",N:"🦜",K:"🐍",E:"🍌",Y:"🌺",S:"⭐",W:"🦋",I:"🌿",G:"🌧️"}},
+{name:"Night Animals",brief:"Agent, decode this to discover what an owl can do!",message:"OWLS FLY",pairs:{O:"🌙",W:"🦉",L:"⭐",S:"🐭",F:"🦇",Y:"🪽"}},
+{name:"Pond",brief:"Agent, crack this code to find a jumpy animal fact!",message:"FROGS JUMP",pairs:{F:"🐸",R:"🌸",O:"🐢",G:"🪷",S:"🐝",J:"🦋",U:"🐞",M:"🌱",P:"☀️"}},
+{name:"Tiny Animals",brief:"Agent, decode this to reveal a tiny animal fact!",message:"BEES MAKE HONEY",pairs:{B:"🐝",E:"🌼",S:"🌈",M:"🍯",A:"🌻",K:"🐜",H:"🐞",O:"🌙",N:"⭐",Y:"🍋"}},
+{name:"Dinosaurs",brief:"Agent, crack this prehistoric code to discover a surprise!",message:"T REX HAD TEETH",pairs:{T:"🦖",R:"🌋",E:"🦕",X:"🪨",H:"🦴",A:"☀️",D:"🌿"}},
+{name:"Funny Animals",brief:"Agent, decode this joke-like message to reveal the secret!",message:"CATS LIKE MICE",pairs:{C:"🐱",A:"🧀",T:"🐭",S:"⭐",L:"🌙",I:"🐾",K:"🐟",E:"🌈",M:"🐹"}}
+];
+let current=0, revealed=false;
+const missionsEl=document.getElementById("missions"),code=document.getElementById("code"),key=document.getElementById("key"),answer=document.getElementById("answer"),brief=document.getElementById("brief"),badge=document.getElementById("missionBadge"),stars=document.getElementById("stars");
+function renderButtons(){missionsEl.innerHTML="";missions.forEach((m,i)=>{let b=document.createElement("button");b.className="mission-btn"+(i===current?" active":"");b.textContent=`Mission ${i+1}: ${m.name}`;b.onclick=()=>{current=i;render()};missionsEl.appendChild(b)})}
+function render(){
+ const m=missions[current];revealed=false;answer.classList.add("hidden");answer.textContent="???";
+ badge.textContent=`Mission ${current+1} of ${missions.length}: ${m.name}`;brief.textContent="🎯 "+m.brief;
+ code.innerHTML="";
+ m.message.split("").forEach(ch=>{if(ch===" "){let s=document.createElement("div");s.className="space";code.appendChild(s)}else{let d=document.createElement("div");d.className="symbol";d.innerHTML=`${m.pairs[ch]}<small>?</small>`;code.appendChild(d)}});
+ key.innerHTML="";
+ Object.entries(m.pairs).forEach(([letter,icon])=>{let d=document.createElement("div");d.className="key-item";d.innerHTML=`<span class="key-icon">${icon}</span><span class="key-letter">= ${letter}</span>`;key.appendChild(d)});
+ renderButtons();
+}
+function burst(x,y){
+ ["⭐","✨","🎉","🕵️","🔐","🌈"].forEach((icon,i)=>{let s=document.createElement("div");s.className="star";s.textContent=icon;s.style.left=x+"px";s.style.top=y+"px";s.style.setProperty("--dx",(Math.random()*260-130)+"px");s.style.setProperty("--dy",(Math.random()*220-150)+"px");stars.appendChild(s);setTimeout(()=>s.remove(),1000)})
+}
+document.getElementById("reveal").onclick=()=>{if(!revealed){revealed=true;answer.textContent="🎉 "+missions[current].message;answer.classList.remove("hidden");answer.classList.add("success");burst(innerWidth/2,innerHeight/2)}};
+document.getElementById("hint").onclick=()=>{let m=missions[current], ch=m.message.replaceAll(" ","")[0];brief.textContent=`💡 Hint: The first secret symbol means the letter "${ch}". Keep going, Agent!`;burst(innerWidth/2,innerHeight/2)};
+document.getElementById("next").onclick=()=>{current=(current+1)%missions.length;render()};
+document.getElementById("reset").onclick=render;
+render();
+</script>
+</body>
+</html>
